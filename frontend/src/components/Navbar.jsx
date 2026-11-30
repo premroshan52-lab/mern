@@ -1,26 +1,20 @@
-function Navbar({ toggleSidebar }) {
+import { Link } from 'react-router-dom';
+
+function Navbar() {
   return (
-    <nav className="bg-gray-800 text-white p-4 flex justify-between items-center">
+    <nav className="bg-green-500 text-white p-4 flex justify-between">
 
-      <div className="flex items-center gap-3">
+      <h1 className="text-xl font-bold">
+        Campus Marketplace
+      </h1>
 
-        <button
-          onClick={toggleSidebar}
-          className="md:hidden text-xl"
-        >
-          ☰
-        </button>
-
-        <h1 className="text-xl font-bold">
-          Campus Marketplace
-        </h1>
-
+      <div className="flex gap-6">
+        <Link to="/productdetails">Product Details</Link>
+        <Link to="/login">Login</Link>
       </div>
 
-      <span>Student</span>
-
     </nav>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;

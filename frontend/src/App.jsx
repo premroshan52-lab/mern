@@ -1,62 +1,67 @@
-import { useState } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
+import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
+import Crash from './components/Crash';
+import Dashboard from './pages/Dashboard';
+import Products from './pages/Products';
+import Orders from './pages/Orders';
+import Profile from './pages/Profile';
+import SellProduct from './pages/SellProduct';
 
-import Navbar from './components/Navbar'
-import Sidebar from './components/Sidebar'
-import Footer from './components/Footer'
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation
+} from 'react-router-dom';
 
-import Dashboard from './pages/Dashboard'
-import Products from './pages/Products'
-import SellProduct from './pages/SellProduct'
-import Orders from './pages/Orders'
-import Profile from './pages/Profile'
+import './App.css';
 
-import './App.css'
+function Content() {
 
+  const location = useLocation();
+
+  return (
+    <ErrorBoundary key={location.pathname}>
+      <Routes>
+
+        <Route path="/" element={<Dashboard />} />
+
+        <Route path="/products" element={<Products />} />
+
+        <Route path="/orders" element={<Orders />} />
+
+        <Route path="/profile" element={<Profile />} />
+
+        <Route path="/sellproduct" element={<SellProduct />} />
+
+        <Route path="/crash" element={<Crash />} />
+
+      </Routes>
+    </ErrorBoundary>
+  );
+}
 function App() {
-
-  const [open, setOpen] = useState(false)
-
   return (
     <Router>
 
-      <div className="min-h-screen flex flex-col">
+      <Navbar />
 
-        <Navbar toggleSidebar={() => setOpen(!open)} />
+      <div className="flex min-h-screen bg-gray-100 text-black">
 
-        <div className="flex flex-1 flex-col md:flex-row">
+        <Sidebar />
 
-          <Sidebar
-            open={open}
-            closeSidebar={() => setOpen(false)}
-          />
-
-          <main className="flex-1 min-w-0 bg-gray-100 p-6 text-black">
-
-            <Routes>
-
-              <Route path="/" element={<Dashboard />} />
-
-              <Route path="/products" element={<Products />} />
-
-              <Route path="/sell" element={<SellProduct />} />
-
-              <Route path="/orders" element={<Orders />} />
-
-              <Route path="/profile" element={<Profile />} />
-
-            </Routes>
-
-          </main>
-
-        </div>
-
-        <Footer />
+        <main className="flex-1 p-6">
+          <Content />
+        </main>
 
       </div>
 
+      <Footer />
+
     </Router>
-  )
+  );
 }
 
-export default App
+export default App;

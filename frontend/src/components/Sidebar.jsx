@@ -1,41 +1,21 @@
-import { NavLink } from 'react-router-dom'
+import { Link } from 'react-router-dom';
 
-function Sidebar({ open, closeSidebar }) {
-
-  const menu = [
-    { name: "Dashboard", path: "/" },
-    { name: "Products", path: "/products" },
-    { name: "Sell Product", path: "/sell" },
-    { name: "My Orders", path: "/orders" },
-    { name: "Profile", path: "/profile" }
-  ]
-
+function Sidebar() {
   return (
-    <aside className={`${open ? "block" : "hidden"}
-      md:block w-48 bg-gray-800 text-white p-4 shrink-0`}>
+    <div className="w-48 bg-gray-200 p-5 min-h-screen">
 
-      {menu.map((item) => (
+      <h2 className="font-bold mb-4">Menu</h2>
 
-        <NavLink
-          key={item.path}
-          to={item.path}
-          end
-          onClick={closeSidebar}
-          className={({ isActive }) =>
-            `block p-3 mb-2 rounded ${
-              isActive
-                ? "bg-blue-600"
-                : "hover:bg-gray-700"
-            }`
-          }
-        >
-          {item.name}
-        </NavLink>
+      <div className="flex flex-col gap-4">
+        <Link to="/">Dashboard</Link>
+        <Link to="/about">About</Link>
+        <Link to="/products">Products</Link>
+        <Link to="/setting">Settings</Link>
+        <Link to="/crash">Crash Test</Link>
+      </div>
 
-      ))}
-
-    </aside>
-  )
+    </div>
+  );
 }
 
-export default Sidebar
+export default Sidebar;
