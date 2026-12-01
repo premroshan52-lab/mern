@@ -1,13 +1,7 @@
-const express = require('express');
+import app from "./app.js";
 
-const app = express();
+const PORT = 5000;
 
-app.use(express.json());
-
-app.get('/', (req, res) => {
-  res.send("Campus Marketplace Server");
-});
-
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+app.listen(PORT, () => {
+    console.log(`Server running on Port ${PORT}`);
 });
