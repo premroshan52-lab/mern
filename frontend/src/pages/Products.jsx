@@ -1,155 +1,202 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
 
-const allowedDomains = 'https://jsonplaceholder.typicode.com';
-
-const api = axios.create({
-  baseURL: allowedDomains
-});
-
-api.interceptors.request.use((config) => {
-  const url = new URL(config.url, config.baseURL);
-
-  if (url.origin !== allowedDomains) {
-    throw new Error("Domain not allowed");
-  }
-
-  return config;
-});
+import {
+    getProducts,
+    addProduct,
+    updateProduct,
+    deleteProduct
+} from "../services/ProductApi";
 
 function Products() {
 
-  const [products, setProducts] = useState([]);
-  const [id, setid] = useState("");
-  const [name, setname] = useState("");
-  const [price, setprice] = useState("");
+    const [products, setProducts] = useState([]);
+    const [id, setId] = useState("");
+    const [name, setName] = useState("");
+    const [price, setPrice] = useState("");
+    const [message, setMessage] = useState("");
 
-  const getproducts = async () => {
-    try {
-      const response = await api.get('/posts?_limit=5');
+    // GET products from MongoDB
+    const fetchProducts = async () => {
+        try {
+            const data = await getProducts();
+            setProducts(data);
+        } catch (error) {
+            setMessage("Unable to fetch products");
+            console.log(error);
+        }
+    };
 
-      setProducts(response.data.map(p => ({
-        id: p.id,
-        name: p.title,
-        price: 100
-      })));
+    // Automatically fetch products
+    useEffect(() => {
+        fetchProducts();
+    }, []);
 
-    } catch (error) {
-      alert("Unable to get products");
-    }
-  };
+    // Clear input fields
+    const clearForm = () => {
+        setId("");
+        setName("");
+        setPrice("");
+    };
 
-  const addproduct = async () => {
-    try {
-      const response = await api.post('/posts', {
-        name: name,
-        price: Number(price)
-      });
+    // ADD product
+    const handleAdd = async () => {
+        try {
+            await addProduct({
+                id: Number(id),
+                name: name.trim(),
+                price: Number(price)
+            });
 
-      setProducts([...products, {
-        ...response.data,
-        id: Math.max(100, ...products.map(p => p.id)) + 1
-      }]);
+            await fetchProducts();
+            clearForm();
+            setMessage("Product added successfully");
 
-      setname("");
-      setprice("");
+        } catch (error) {
+            setMessage(error.response?.data?.message || error.message);
+        }
+    };
 
-    } catch (error) {
-      alert("Unable to add product");
-    }
-  };
+    // UPDATE product
+    const handleUpdate = async () => {
+        try {
+            await updateProduct(id, {
+                name: name.trim(),
+                price: Number(price)
+            });
 
-  const updateproduct = async () => {
-    try {
-      if (Number(id) <= 100) {
-        await api.put(`/posts/${id}`, {
-          name: name,
-          price: Number(price)
-        });
-      }
+            await fetchProducts();
+            clearForm();
+            setMessage("Product updated successfully");
 
-      setProducts(products.map(p =>
-        p.id === Number(id)
-          ? { ...p, name: name, price: Number(price) }
-          : p
-      ));
+        } catch (error) {
+            setMessage(error.response?.data?.message || error.message);
+        }
+    };
 
-      setid("");
-      setname("");
-      setprice("");
+    // DELETE product
+    const handleDelete = async (productId) => {
+        try {
+            await deleteProduct(productId);
+            await fetchProducts();
+            setMessage("Product deleted successfully");
 
-    } catch (error) {
-      alert("Unable to update product");
-    }
-  };
+        } catch (error) {
+            setMessage(error.response?.data?.message || error.message);
+        }
+    };
 
-  const deleteproduct = async (id) => {
-    try {
-      await api.delete(`/posts/${id}`);
+    return (
+        <div className="p-6 text-black">
 
-      setProducts(products.filter(p => p.id !== id));
+            <h1 className="text-2xl font-bold mb-4">
+                Products Data
+            </h1>
 
-    } catch (error) {
-      alert("Unable to delete product");
-    }
-  };
+            <button
+                onClick={fetchProducts}
+                className="bg-blue-600 text-white p-2 rounded mb-4"
+            >
+                Get Products
+            </button>
 
-  return (
-    <div className="p-6 text-black">
+            <div className="flex flex-wrap gap-3 mb-5">
 
-      <h2>Products data</h2>
+                <input
+                    type="number"
+                    placeholder="Enter product ID"
+                    value={id}
+                    onChange={(e) => setId(e.target.value)}
+                    className="border p-2 rounded bg-white"
+                />
 
-      <button onClick={getproducts}>
-        Get Products
-      </button>
+                <input
+                    type="text"
+                    placeholder="Enter product name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="border p-2 rounded bg-white"
+                />
 
-      <div className="flex flex-wrap gap-4 mt-3">
+                <input
+                    type="number"
+                    placeholder="Enter price"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    className="border p-2 rounded bg-white"
+                />
 
-        <input
-          placeholder="Enter product ID"
-          value={id}
-          onChange={e => setid(e.target.value)}
-        />
+                <button
+                    onClick={handleAdd}
+                    disabled={!id || !name.trim() || price === ""}
+                    className="bg-green-600 text-white p-2 rounded"
+                >
+                    Add Product
+                </button>
 
-        <input
-          placeholder="Enter product name"
-          value={name}
-          onChange={e => setname(e.target.value)}
-        />
+                <button
+                    onClick={handleUpdate}
+                    disabled={!id || !name.trim() || price === ""}
+                    className="bg-yellow-500 text-white p-2 rounded"
+                >
+                    Update Product
+                </button>
 
-        <input
-          type="number"
-          placeholder="Enter price"
-          value={price}
-          onChange={e => setprice(e.target.value)}
-        />
+            </div>
 
-        <button onClick={addproduct}>
-          Add Product
-        </button>
+            <p className="mb-4">{message}</p>
 
-        <button onClick={updateproduct}>
-          Update Product
-        </button>
+            <table className="w-full bg-white border">
 
-      </div>
+                <thead className="bg-gray-200">
+                    <tr>
+                        <th className="p-3">ID</th>
+                        <th className="p-3">Name</th>
+                        <th className="p-3">Price</th>
+                        <th className="p-3">Actions</th>
+                    </tr>
+                </thead>
 
-      {products.map(p => (
-        <div key={p.id} className="flex gap-5 mt-4">
+                <tbody>
 
-          <p>{p.id}</p>
-          <p>{p.name}</p>
-          <p>₹{p.price}</p>
+                    {products.map((product) => (
+                        <tr
+                            key={product._id}
+                            className="border-b text-center"
+                        >
+                            <td className="p-3">{product.id}</td>
+                            <td className="p-3">{product.name}</td>
+                            <td className="p-3">₹{product.price}</td>
 
-          <button onClick={() => deleteproduct(p.id)}>
-            Delete
-          </button>
+                            <td className="p-3">
+
+                                <button
+                                    onClick={() => {
+                                        setId(product.id);
+                                        setName(product.name);
+                                        setPrice(product.price);
+                                    }}
+                                    className="bg-blue-500 text-white p-2 rounded mr-2"
+                                >
+                                    Edit
+                                </button>
+
+                                <button
+                                    onClick={() => handleDelete(product.id)}
+                                    className="bg-red-600 text-white p-2 rounded"
+                                >
+                                    Delete
+                                </button>
+
+                            </td>
+                        </tr>
+                    ))}
+
+                </tbody>
+
+            </table>
 
         </div>
-      ))}
-
-    </div>
-  );
+    );
 }
 
 export default Products;

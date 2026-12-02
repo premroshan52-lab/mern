@@ -8,7 +8,7 @@ import Products from './pages/Products';
 import Orders from './pages/Orders';
 import Profile from './pages/Profile';
 import SellProduct from './pages/SellProduct';
-
+import Test from "./pages/Test";
 import {
   BrowserRouter as Router,
   Routes,
@@ -27,7 +27,7 @@ function Content() {
       <Routes>
 
         <Route path="/" element={<Dashboard />} />
-
+        <Route path="/test" element={<Test />} />
         <Route path="/products" element={<Products />} />
 
         <Route path="/orders" element={<Orders />} />
