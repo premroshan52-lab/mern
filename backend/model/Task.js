@@ -3,25 +3,26 @@ import mongoose from "mongoose";
 const taskSchema = new mongoose.Schema({
     title: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
-    description: String,
+    description: {
+        type: String,
+        required: true,
+        trim: true
+    },
     price: {
         type: Number,
         required: true,
         min: 0
     },
-    category: String,
     status: {
         type: String,
         enum: ["Available", "Sold"],
         default: "Available"
-    },
-    userId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true
     }
+}, {
+    timestamps: true
 });
 
 const Task = mongoose.model("Task", taskSchema);

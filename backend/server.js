@@ -1,7 +1,17 @@
+import mongoose from "mongoose";
+import dotenv from "dotenv";
 import app from "./app.js";
 
-const PORT = 5000;
+dotenv.config();
 
-app.listen(PORT, () => {
-    console.log(`Server running on Port ${PORT}`);
-});
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+        console.log("MongoDB connected successfully");
+
+        app.listen(process.env.PORT || 8080, () => {
+            console.log("Server running on port 8080");
+        });
+    })
+    .catch((error) => {
+        console.log(error.message);
+    });

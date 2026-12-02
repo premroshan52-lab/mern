@@ -1,35 +1,73 @@
 import User from "../model/User.js";
 
-// Get all users
-export const getUsers = async (req, res) => {
-    const users = await User.find();
-    res.json(users);
+export const getUsers = async (req, res, next) => {
+    try {
+        const users = await User.find();
+        res.json(users);
+    } catch (error) {
+        next(error);
+    }
 };
 
-// Add user
-export const addUser = async (req, res) => {
-    const newUser = await User.create(req.body);
-    res.status(201).json(newUser);
+export const addUser = async (req, res, next) => {
+    try {
+        const user = await User.create(req.body);
+        res.status(201).json(user);
+    } catch (error) {
+        next(error);
+    }
 };
 
-// Get one user
-export const getUserById = async (req, res) => {
-    const result = await User.findById(req.params.id);
-    res.json(result);
+export const getUserById = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.json(user);
+    } catch (error) {
+        next(error);
+    }
 };
 
-// Update user
-export const updateUser = async (req, res) => {
-    const result = await User.findByIdAndUpdate(
-        req.params.id,
-        req.body,
-        { new: true, runValidators: true }
-    );
-    res.json(result);
+export const updateUser = async (req, res, next) => {
+    try {
+        const user = await User.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.json(user);
+    } catch (error) {
+        next(error);
+    }
 };
 
-// Delete user
-export const deleteUser = async (req, res) => {
-    await User.findByIdAndDelete(req.params.id);
-    res.json({ message: "User deleted successfully" });
+export const deleteUser = async (req, res, next) => {
+    try {
+        const user = await User.findByIdAndDelete(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.json({
+            message: "User deleted successfully"
+        });
+    } catch (error) {
+        next(error);
+    }
 };
