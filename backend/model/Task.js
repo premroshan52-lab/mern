@@ -1,30 +1,27 @@
 import mongoose from "mongoose";
 
 const taskSchema = new mongoose.Schema({
+
     title: {
         type: String,
-        required: true,
-        trim: true
+        required: true
     },
+
     description: {
         type: String,
-        required: true,
-        trim: true
+        required: true
     },
-    price: {
-        type: Number,
-        required: true,
-        min: 0
-    },
+
     status: {
         type: String,
-        enum: ["Available", "Sold"],
-        default: "Available"
+        default: "Pending"
+    },
+
+    attachment: {
+        type: String,
+        default: ""
     }
-}, {
-    timestamps: true
-});
 
-const Task = mongoose.model("Task", taskSchema);
+}, { timestamps: true });
 
-export default Task;
+export default mongoose.model("Task", taskSchema);

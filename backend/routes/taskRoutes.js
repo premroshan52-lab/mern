@@ -1,21 +1,32 @@
 import express from "express";
+import upload from "../middleware/upload.js";
 
 import {
     getTasks,
-    addTask,
+    createTask,
     getTaskById,
     updateTask,
     deleteTask
 } from "../controller/taskController.js";
 
-import { validateTask } from "../middleware/validateMiddleware.js";
-
 const router = express.Router();
 
 router.get("/", getTasks);
-router.post("/", validateTask, addTask);
+
+router.post(
+    "/",
+    upload.single("attachment"),
+    createTask
+);
+
 router.get("/:id", getTaskById);
-router.put("/:id", validateTask, updateTask);
+
+router.put(
+    "/:id",
+    upload.single("attachment"),
+    updateTask
+);
+
 router.delete("/:id", deleteTask);
 
 export default router;
