@@ -1,67 +1,97 @@
-import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
-import Footer from './components/Footer';
-import ErrorBoundary from './components/ErrorBoundary';
-import Crash from './components/Crash';
-import Dashboard from './pages/Dashboard';
-import Products from './pages/Products';
-import Orders from './pages/Orders';
-import Profile from './pages/Profile';
-import SellProduct from './pages/SellProduct';
-import Test from "./pages/Test";
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  useLocation
-} from 'react-router-dom';
+import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
+import Footer from "./components/Footer";
 
-import './App.css';
+import Dashboard from "./pages/DashBoard";
+import Products from "./pages/Products";
+import Cart from "./pages/Cart";
+import Orders from "./pages/Orders";
+import Profile from "./pages/Profile";
+import SellProduct from "./pages/SellProduct";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
-function Content() {
+import ProtectedRoute from "./components/ProtectedRoute";
 
-  const location = useLocation();
+import { Routes, Route } from "react-router-dom";
 
-  return (
-    <ErrorBoundary key={location.pathname}>
-      <Routes>
-
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/test" element={<Test />} />
-        <Route path="/products" element={<Products />} />
-
-        <Route path="/orders" element={<Orders />} />
-
-        <Route path="/profile" element={<Profile />} />
-
-        <Route path="/sellproduct" element={<SellProduct />} />
-
-        <Route path="/crash" element={<Crash />} />
-
-      </Routes>
-    </ErrorBoundary>
-  );
-}
 function App() {
-  return (
-    <Router>
 
-      <Navbar />
+    return (
 
-      <div className="flex min-h-screen bg-gray-100 text-black">
+        <>
 
-        <Sidebar />
+            <Navbar />
 
-        <main className="flex-1 p-6">
-          <Content />
-        </main>
+            <div className="flex min-h-screen bg-gray-100">
 
-      </div>
+                <Sidebar />
 
-      <Footer />
+                <main className="flex-1 p-6 text-black">
 
-    </Router>
-  );
+                    <Routes>
+
+                        <Route path="/" element={
+                            <ProtectedRoute>
+                                <Dashboard />
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/dashboard" element={
+                            <ProtectedRoute>
+                                <Dashboard />
+                            </ProtectedRoute>
+                        } />
+
+                        <Route
+                            path="/products"
+                            element={<Products />}
+                        />
+
+                        <Route
+                            path="/login"
+                            element={<Login />}
+                        />
+
+                        <Route
+                            path="/register"
+                            element={<Register />}
+                        />
+
+                        <Route path="/cart" element={
+                            <ProtectedRoute>
+                                <Cart />
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/orders" element={
+                            <ProtectedRoute>
+                                <Orders />
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/profile" element={
+                            <ProtectedRoute>
+                                <Profile />
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/sellproduct" element={
+                            <ProtectedRoute>
+                                <SellProduct />
+                            </ProtectedRoute>
+                        } />
+
+                    </Routes>
+
+                </main>
+
+            </div>
+
+            <Footer />
+
+        </>
+    );
 }
 
 export default App;

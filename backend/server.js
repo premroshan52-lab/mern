@@ -1,17 +1,33 @@
+import "dotenv/config";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
 import app from "./app.js";
 
-dotenv.config();
+const PORT = process.env.PORT || 5001;
 
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => {
-        console.log("MongoDB connected successfully");
+const startServer = async () => {
+    try {
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is missing");
+        }
 
-        app.listen(process.env.PORT || 8080, () => {
-            console.log("Server running on port 8080");
+        await mongoose.connect(process.env.MONGO_URI);
+
+        console.log("MongoDB connected");
+
+        const server = app.listen(PORT, () => {
+            console.log("Campus Marketplace Backend Started");
+            console.log("Server running on port " + PORT);
         });
-    })
-    .catch((error) => {
+
+        server.on("error", (error) => {
+            console.log(error.message);
+            process.exit(1);
+        });
+
+    } catch (error) {
         console.log(error.message);
-    });
+        process.exit(1);
+    }
+};
+
+startServer();

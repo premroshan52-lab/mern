@@ -5,10 +5,10 @@ function Dashboard() {
     { name: "My Listings", count: 5 },
     { name: "My Orders", count: 3 },
     { name: "Categories", count: 4 }
-  ]
+  ];
 
   return (
-    <div>
+    <div className="text-black">
 
       <h2 className="text-2xl font-bold mb-5">
         Dashboard
@@ -22,6 +22,7 @@ function Dashboard() {
             className="bg-white p-5 rounded shadow"
           >
             <h3>{item.name}</h3>
+
             <p className="text-3xl font-bold mt-2">
               {item.count}
             </p>
@@ -31,7 +32,7 @@ function Dashboard() {
       </div>
 
     </div>
-  )
+  );
 }
 
-export default Dashboard
+export default Dashboard;

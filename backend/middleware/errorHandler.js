@@ -1,25 +1,16 @@
-import multer from "multer";
-
 const errorHandler = (err, req, res, next) => {
 
-    if (err instanceof multer.MulterError) {
+    console.error(err.message);
 
-        if (err.code === "LIMIT_FILE_SIZE") {
-            return res.status(413).json({
-                message: "Image size must not exceed 5 MB"
-            });
-        }
-
+    if (err.name === "ValidationError") {
         return res.status(400).json({
-            message: err.message
+            message: "Invalid input details"
         });
     }
 
-    res.status(err.status || 500).json({
-        message: err.status
-            ? err.message
-            : "Internal server error"
+    res.status(500).json({
+        message: "Server error. Please try again"
     });
 };
 
-export default errorHandler;    
+export default errorHandler;

@@ -11,6 +11,8 @@ function Navbar() {
       <div className="flex gap-6">
         <Link to="/productdetails">Product Details</Link>
         <Link to="/login">Login</Link>
+         <Link to="/register">Register</Link>
+         <Link to="/profile">Profile</Link>
       </div>
 
     </nav>

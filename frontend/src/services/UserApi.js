@@ -1,21 +1,26 @@
-import api from "./api";
+import axios from "axios";
 
-export const getAllUsers = async () => {
-    const res = await api.get("/api/users");
+const api = axios.create({
+    baseURL: "http://localhost:5001/api/users",
+    withCredentials: true
+});
+
+export const registerUser = async (data) => {
+    const res = await api.post("/register", data);
     return res.data;
 };
 
-export const createUser = async (user) => {
-    const res = await api.post("/api/users", user);
+export const loginUser = async (data) => {
+    const res = await api.post("/login", data);
     return res.data;
 };
 
-export const updateUserById = async (id, user) => {
-    const res = await api.put(`/api/users/${id}`, user);
+export const getProfile = async () => {
+    const res = await api.get("/profile");
     return res.data;
 };
 
-export const deleteUserById = async (id) => {
-    const res = await api.delete(`/api/users/${id}`);
+export const logoutUser = async () => {
+    const res = await api.post("/logout");
     return res.data;
 };
