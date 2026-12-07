@@ -1,19 +1,39 @@
 import express from "express";
 
 import {
-    register,
-    login,
+    registerUser,
+    loginUser,
+    logoutUser,
     getProfile,
-    logout
+    getAllUsers,
+    deleteUser
 } from "../controller/userController.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
-router.post("/register", register);
-router.post("/login", login);
+router.post("/register", registerUser);
+
+router.post("/login", loginUser);
+
+router.post("/logout", logoutUser);
+
 router.get("/profile", authMiddleware, getProfile);
-router.post("/logout", logout);
+
+router.get(
+    "/",
+    authMiddleware,
+    roleMiddleware("admin"),
+    getAllUsers
+);
+
+router.delete(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    deleteUser
+);
 
 export default router;

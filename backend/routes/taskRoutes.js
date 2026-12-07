@@ -1,32 +1,23 @@
 import express from "express";
-import upload from "../middleware/upload.js";
 
 import {
     getTasks,
     createTask,
-    getTaskById,
     updateTask,
     deleteTask
 } from "../controller/taskController.js";
 
+import authMiddleware from "../middleware/authMiddleware.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
+
 const router = express.Router();
 
+router.use(authMiddleware);
+router.use(roleMiddleware("admin", "member"));
+
 router.get("/", getTasks);
-
-router.post(
-    "/",
-    upload.single("attachment"),
-    createTask
-);
-
-router.get("/:id", getTaskById);
-
-router.put(
-    "/:id",
-    upload.single("attachment"),
-    updateTask
-);
-
+router.post("/", createTask);
+router.put("/:id", updateTask);
 router.delete("/:id", deleteTask);
 
 export default router;

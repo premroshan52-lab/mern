@@ -1,200 +1,158 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 import {
     getProducts,
-    addProduct,
+    createProduct,
     updateProduct,
     deleteProduct
 } from "../services/ProductApi";
 
-function Products() {
+function Products({ user }) {
 
     const [products, setProducts] = useState([]);
-    const [id, setId] = useState("");
-    const [name, setName] = useState("");
-    const [price, setPrice] = useState("");
+    const [editId, setEditId] = useState(null);
     const [message, setMessage] = useState("");
 
-    // GET products from MongoDB
+    const emptyForm = {
+        name: "",
+        description: "",
+        price: "",
+        category: ""
+    };
+
+    const [form, setForm] = useState(emptyForm);
+
     const fetchProducts = async () => {
         try {
-            const data = await getProducts();
-            setProducts(data);
+            setProducts(await getProducts());
         } catch (error) {
             setMessage("Unable to fetch products");
-            console.log(error);
         }
     };
 
-    // Automatically fetch products
     useEffect(() => {
         fetchProducts();
     }, []);
 
-    // Clear input fields
-    const clearForm = () => {
-        setId("");
-        setName("");
-        setPrice("");
+    const handleChange = (e) => {
+        setForm({
+            ...form,
+            [e.target.name]: e.target.value
+        });
     };
 
-    // ADD product
-    const handleAdd = async () => {
-        try {
-            await addProduct({
-                id: Number(id),
-                name: name.trim(),
-                price: Number(price)
-            });
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-            await fetchProducts();
-            clearForm();
-            setMessage("Product added successfully");
+        try {
+            const data = editId
+                ? await updateProduct(editId, form)
+                : await createProduct(form);
+
+            setMessage(data.message);
+            setForm(emptyForm);
+            setEditId(null);
+            fetchProducts();
 
         } catch (error) {
-            setMessage(error.response?.data?.message || error.message);
+            setMessage(
+                error.response?.data?.message ||
+                "Operation failed"
+            );
         }
     };
 
-    // UPDATE product
-    const handleUpdate = async () => {
-        try {
-            await updateProduct(id, {
-                name: name.trim(),
-                price: Number(price)
-            });
+    const handleEdit = (product) => {
+        setEditId(product._id);
 
-            await fetchProducts();
-            clearForm();
-            setMessage("Product updated successfully");
-
-        } catch (error) {
-            setMessage(error.response?.data?.message || error.message);
-        }
+        setForm({
+            name: product.name,
+            description: product.description,
+            price: product.price,
+            category: product.category
+        });
     };
 
-    // DELETE product
-    const handleDelete = async (productId) => {
+    const handleDelete = async (id) => {
         try {
-            await deleteProduct(productId);
-            await fetchProducts();
-            setMessage("Product deleted successfully");
+            const data = await deleteProduct(id);
+            setMessage(data.message);
+            fetchProducts();
 
         } catch (error) {
-            setMessage(error.response?.data?.message || error.message);
+            setMessage(
+                error.response?.data?.message ||
+                "Delete failed"
+            );
         }
     };
 
     return (
-        <div className="p-6 text-black">
+        <div>
+            <h2 className="text-2xl font-bold mb-4">
+                Campus Marketplace
+            </h2>
 
-            <h1 className="text-2xl font-bold mb-4">
-                Products Data
-            </h1>
-
-            <button
-                onClick={fetchProducts}
-                className="bg-blue-600 text-white p-2 rounded mb-4"
+            <form
+                onSubmit={handleSubmit}
+                className="bg-white p-4 rounded shadow space-y-3"
             >
-                Get Products
-            </button>
+                {Object.keys(emptyForm).map((field) => (
+                    <input
+                        key={field}
+                        name={field}
+                        placeholder={field}
+                        type={field === "price" ? "number" : "text"}
+                        min={field === "price" ? 0 : undefined}
+                        value={form[field]}
+                        onChange={handleChange}
+                        className="border p-2 w-full rounded"
+                        required
+                    />
+                ))}
 
-            <div className="flex flex-wrap gap-3 mb-5">
-
-                <input
-                    type="number"
-                    placeholder="Enter product ID"
-                    value={id}
-                    onChange={(e) => setId(e.target.value)}
-                    className="border p-2 rounded bg-white"
-                />
-
-                <input
-                    type="text"
-                    placeholder="Enter product name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="border p-2 rounded bg-white"
-                />
-
-                <input
-                    type="number"
-                    placeholder="Enter price"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    className="border p-2 rounded bg-white"
-                />
-
-                <button
-                    onClick={handleAdd}
-                    disabled={!id || !name.trim() || price === ""}
-                    className="bg-green-600 text-white p-2 rounded"
-                >
-                    Add Product
+                <button className="bg-blue-600 text-white px-4 py-2 rounded">
+                    {editId ? "Update Product" : "Add Product"}
                 </button>
+            </form>
 
-                <button
-                    onClick={handleUpdate}
-                    disabled={!id || !name.trim() || price === ""}
-                    className="bg-yellow-500 text-white p-2 rounded"
-                >
-                    Update Product
-                </button>
+            <p className="my-4">{message}</p>
 
-            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {products.map((product) => (
+                    <div
+                        key={product._id}
+                        className="bg-white p-4 rounded shadow"
+                    >
+                        <h3 className="font-bold">{product.name}</h3>
+                        <p>{product.description}</p>
+                        <p>Category: {product.category}</p>
+                        <p>Price: ₹{product.price}</p>
+                        <p>Seller: {product.createdBy?.name}</p>
 
-            <p className="mb-4">{message}</p>
+                        {(user.role === "admin" ||
+                            product.createdBy?._id ===
+                            (user.id || user._id)) && (
 
-            <table className="w-full bg-white border">
-
-                <thead className="bg-gray-200">
-                    <tr>
-                        <th className="p-3">ID</th>
-                        <th className="p-3">Name</th>
-                        <th className="p-3">Price</th>
-                        <th className="p-3">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {products.map((product) => (
-                        <tr
-                            key={product._id}
-                            className="border-b text-center"
-                        >
-                            <td className="p-3">{product.id}</td>
-                            <td className="p-3">{product.name}</td>
-                            <td className="p-3">₹{product.price}</td>
-
-                            <td className="p-3">
-
+                            <div className="flex gap-2 mt-3">
                                 <button
-                                    onClick={() => {
-                                        setId(product.id);
-                                        setName(product.name);
-                                        setPrice(product.price);
-                                    }}
-                                    className="bg-blue-500 text-white p-2 rounded mr-2"
+                                    onClick={() => handleEdit(product)}
+                                    className="bg-blue-500 text-white px-3 py-1 rounded"
                                 >
                                     Edit
                                 </button>
 
                                 <button
-                                    onClick={() => handleDelete(product.id)}
-                                    className="bg-red-600 text-white p-2 rounded"
+                                    onClick={() => handleDelete(product._id)}
+                                    className="bg-red-500 text-white px-3 py-1 rounded"
                                 >
                                     Delete
                                 </button>
-
-                            </td>
-                        </tr>
-                    ))}
-
-                </tbody>
-
-            </table>
-
+                            </div>
+                        )}
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }

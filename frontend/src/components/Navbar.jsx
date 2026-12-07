@@ -1,22 +1,51 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from "react-router-dom";
+import { logoutUser } from "../services/UserApi";
 
-function Navbar() {
-  return (
-    <nav className="bg-green-500 text-white p-4 flex justify-between">
+function Navbar({ user, setUser }) {
 
-      <h1 className="text-xl font-bold">
-        Campus Marketplace
-      </h1>
+    const navigate = useNavigate();
 
-      <div className="flex gap-6">
-        <Link to="/productdetails">Product Details</Link>
-        <Link to="/login">Login</Link>
-         <Link to="/register">Register</Link>
-         <Link to="/profile">Profile</Link>
-      </div>
+    const handleLogout = async () => {
+        try {
+            await logoutUser();
+            setUser(null);
+            navigate("/login");
+        } catch (error) {
+            alert("Logout failed");
+        }
+    };
 
-    </nav>
-  );
+    return (
+        <nav className="bg-gray-900 text-white p-4 flex flex-wrap justify-between items-center gap-3">
+
+            <Link to="/" className="text-xl font-bold">
+                Campus Marketplace
+            </Link>
+
+            <div className="flex items-center gap-4">
+                {user ? (
+                    <>
+                        <span>
+                            {user.name} ({user.role})
+                        </span>
+
+                        <button
+                            onClick={handleLogout}
+                            className="bg-red-500 px-3 py-1 rounded"
+                        >
+                            Logout
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <Link to="/login">Login</Link>
+                        <Link to="/register">Register</Link>
+                    </>
+                )}
+            </div>
+
+        </nav>
+    );
 }
 
 export default Navbar;

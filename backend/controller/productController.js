@@ -1,71 +1,91 @@
 import Product from "../model/Product.js";
 
-// GET all products
 export const getProducts = async (req, res, next) => {
     try {
-        const products = await Product.find();
+        const products = await Product.find()
+            .populate("createdBy", "name");
+
         res.json(products);
+
     } catch (error) {
         next(error);
     }
 };
 
-// ADD product
-export const addProduct = async (req, res, next) => {
+export const createProduct = async (req, res, next) => {
     try {
-        const { id, name, price } = req.body;
+        const { name, description, price, category } = req.body;
 
         const product = await Product.create({
-            id,
             name,
-            price
+            description,
+            price,
+            category,
+            createdBy: req.user._id
         });
 
-        res.status(201).json(product);
+        res.status(201).json({
+            message: "Product added successfully",
+            product
+        });
+
     } catch (error) {
         next(error);
     }
 };
 
-// UPDATE product
 export const updateProduct = async (req, res, next) => {
     try {
-        const { name, price } = req.body;
+        const filter = { _id: req.params.id };
+
+        if (req.user.role !== "admin") {
+            filter.createdBy = req.user._id;
+        }
+
+        const { name, description, price, category } = req.body;
 
         const product = await Product.findOneAndUpdate(
-            { id: req.params.id },
-            { name, price },
+            filter,
+            { name, description, price, category },
             { new: true, runValidators: true }
         );
 
         if (!product) {
             return res.status(404).json({
-                message: "Product not found"
+                message: "Product not found or access denied"
             });
         }
 
-        res.json(product);
+        res.json({
+            message: "Product updated successfully",
+            product
+        });
+
     } catch (error) {
         next(error);
     }
 };
 
-// DELETE product
 export const deleteProduct = async (req, res, next) => {
     try {
-        const product = await Product.findOneAndDelete({
-            id: req.params.id
-        });
+        const filter = { _id: req.params.id };
+
+        if (req.user.role !== "admin") {
+            filter.createdBy = req.user._id;
+        }
+
+        const product = await Product.findOneAndDelete(filter);
 
         if (!product) {
             return res.status(404).json({
-                message: "Product not found"
+                message: "Product not found or access denied"
             });
         }
 
         res.json({
             message: "Product deleted successfully"
         });
+
     } catch (error) {
         next(error);
     }

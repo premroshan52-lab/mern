@@ -1,41 +1,23 @@
-import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
-import { getProfile } from "../services/UserApi";
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ user, roles, children }) {
 
-    const [login, setLogin] = useState(null);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-
-        getProfile()
-            .then(() => setLogin(true))
-            .catch((err) => {
-
-                if (err.response?.status === 401 ||
-                    err.response?.status === 404) {
-
-                    setLogin(false);
-
-                } else {
-
-                    setError("Unable to verify login. Try again.");
-                }
-            });
-
-    }, []);
-
-    if (error) {
-        return <p className="text-red-600">{error}</p>;
-    }
-
-    if (login === null) {
-        return <p>Loading...</p>;
-    }
-
-    if (!login) {
+    if (!user) {
         return <Navigate to="/login" replace />;
+    }
+
+    if (roles && !roles.includes(user.role)) {
+        return (
+            <div className="text-center p-10">
+                <h1 className="text-4xl font-bold text-red-600">
+                    403
+                </h1>
+
+                <p className="mt-3">
+                    Access Denied
+                </p>
+            </div>
+        );
     }
 
     return children;

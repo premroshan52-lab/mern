@@ -3,26 +3,30 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 // Register
-export const register = async (req, res, next) => {
+export const registerUser = async (req, res, next) => {
     try {
         const { name, email, password } = req.body;
 
-        if (!name?.trim() || !email?.trim() || !password) {
+        if (
+            typeof name !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !name.trim() ||
+            !email.trim()
+        ) {
             return res.status(400).json({
                 message: "All fields are required"
             });
         }
 
-        if (password.length < 6) {
+        if (password.length < 8) {
             return res.status(400).json({
-                message: "Password must contain at least 6 characters"
+                message: "Password must contain at least 8 characters"
             });
         }
 
-        const userEmail = email.trim().toLowerCase();
-
         const existingUser = await User.findOne({
-            email: userEmail
+            email: email.trim().toLowerCase()
         });
 
         if (existingUser) {
@@ -35,8 +39,9 @@ export const register = async (req, res, next) => {
 
         await User.create({
             name: name.trim(),
-            email: userEmail,
-            password: hashedPassword
+            email: email.trim().toLowerCase(),
+            password: hashedPassword,
+            role: "member"
         });
 
         res.status(201).json({
@@ -44,25 +49,23 @@ export const register = async (req, res, next) => {
         });
 
     } catch (error) {
-        if (error.code === 11000) {
-            return res.status(409).json({
-                message: "User already exists"
-            });
-        }
-
         next(error);
     }
 };
 
-
 // Login
-export const login = async (req, res, next) => {
+export const loginUser = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
-        if (!email?.trim() || !password) {
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
-                message: "Email and password are required"
+                message: "Email and password required"
             });
         }
 
@@ -76,12 +79,12 @@ export const login = async (req, res, next) => {
             });
         }
 
-        const validPassword = await bcrypt.compare(
+        const isMatch = await bcrypt.compare(
             password,
             user.password
         );
 
-        if (!validPassword) {
+        if (!isMatch) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
@@ -90,22 +93,24 @@ export const login = async (req, res, next) => {
         const token = jwt.sign(
             { id: user._id },
             process.env.JWT_SECRET,
-            {
-                expiresIn: "1d",
-                algorithm: "HS256"
-            }
+            { expiresIn: "1d" }
         );
 
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
-            path: "/",
+            sameSite: "lax",
             maxAge: 24 * 60 * 60 * 1000
         });
 
         res.status(200).json({
-            message: "Login successful!"
+            message: "Login successful!",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
         });
 
     } catch (error) {
@@ -113,12 +118,39 @@ export const login = async (req, res, next) => {
     }
 };
 
+// Get logged-in user
+export const getProfile = (req, res) => {
 
-// Profile
-export const getProfile = async (req, res, next) => {
+    if (!req.user) {
+        return res.status(401).json({
+            message: "Please login first"
+        });
+    }
+
+    res.status(200).json({
+        _id: req.user._id,
+        name: req.user.name,
+        email: req.user.email,
+        role: req.user.role
+    });
+};
+
+// Get all users
+export const getAllUsers = async (req, res, next) => {
     try {
-        const user = await User.findById(req.user.id)
-            .select("-password");
+        const users = await User.find().select("-password");
+
+        res.status(200).json(users);
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Delete user
+export const deleteUser = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
 
         if (!user) {
             return res.status(404).json({
@@ -126,25 +158,36 @@ export const getProfile = async (req, res, next) => {
             });
         }
 
-        res.status(200).json(user);
+        if (user.role === "admin") {
+            return res.status(403).json({
+                message: "Admin account cannot be deleted"
+            });
+        }
+
+        await User.findOneAndDelete({
+            _id: req.params.id,
+            role: "member"
+        });
+
+        res.status(200).json({
+            message: "User deleted successfully"
+        });
 
     } catch (error) {
         next(error);
     }
 };
 
-
 // Logout
-export const logout = (req, res) => {
+export const logoutUser = (req, res) => {
 
     res.clearCookie("token", {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/"
+        sameSite: "lax"
     });
 
     res.status(200).json({
-        message: "Logout successful!"
+        message: "Logout successful"
     });
 };

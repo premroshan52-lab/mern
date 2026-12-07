@@ -1,15 +1,32 @@
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (error, req, res, next) => {
 
-    console.error(err.message);
+    console.error("Error:", error.message);
+    console.error(error.stack);
 
-    if (err.name === "ValidationError") {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error.name === "ValidationError") {
         return res.status(400).json({
-            message: "Invalid input details"
+            message: error.message
+        });
+    }
+
+    if (error.name === "CastError") {
+        return res.status(400).json({
+            message: "Invalid ID"
+        });
+    }
+
+    if (error.code === 11000) {
+        return res.status(409).json({
+            message: "Record already exists"
         });
     }
 
     res.status(500).json({
-        message: "Server error. Please try again"
+        message: "Internal Server Error"
     });
 };
 
