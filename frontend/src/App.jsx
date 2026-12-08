@@ -19,7 +19,11 @@ import Test from "./pages/Test";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
+import Activity from "./pages/Activity";
+import Chat from "./pages/Chat";
+
 import { getProfile } from "./services/UserApi";
+import socket from "./services/socket";
 
 import "./App.css";
 
@@ -28,42 +32,124 @@ function App() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    const [activities, setActivities] = useState([]);
+    const [messages, setMessages] = useState([]);
+    const [notification, setNotification] = useState("");
+    const [connected, setConnected] = useState(false);
+
     useEffect(() => {
 
-        const checkUser = async () => {
-            try {
-                const data = await getProfile();
-                setUser(data);
-
-            } catch (error) {
-                console.log(
-                    "Profile request:",
-                    error.response?.data?.message || error.message
-                );
-
-                setUser(null);
-
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        checkUser();
+        getProfile()
+            .then(data => setUser(data))
+            .catch(() => setUser(null))
+            .finally(() => setLoading(false));
 
     }, []);
 
+    const userId = user?._id || user?.id;
+
+    useEffect(() => {
+
+        if (!userId) {
+            socket.disconnect();
+            setConnected(false);
+            setMessages([]);
+            setActivities([]);
+            setNotification("");
+            return;
+        }
+
+        const onConnect = () => {
+            setConnected(true);
+        };
+
+        const onDisconnect = () => {
+            setConnected(false);
+        };
+
+        const onActivity = (data) => {
+            setActivities(prev => [data, ...prev].slice(0, 50));
+        };
+
+        const onMessage = (data) => {
+            setMessages(prev => [...prev, data].slice(-50));
+        };
+
+        const onNotification = (data) => {
+            setNotification(data.message);
+        };
+
+        const onActivityHistory = (data) => {
+            setActivities(data);
+        };
+
+        const onChatHistory = (data) => {
+            setMessages(data);
+        };
+
+        socket.on("connect", onConnect);
+        socket.on("disconnect", onDisconnect);
+
+        socket.on("activity", onActivity);
+        socket.on("receiveMessage", onMessage);
+        socket.on("notification", onNotification);
+
+        socket.on("activityHistory", onActivityHistory);
+        socket.on("chatHistory", onChatHistory);
+
+        socket.connect();
+
+        return () => {
+
+            socket.off("connect", onConnect);
+            socket.off("disconnect", onDisconnect);
+
+            socket.off("activity", onActivity);
+            socket.off("receiveMessage", onMessage);
+            socket.off("notification", onNotification);
+
+            socket.off("activityHistory", onActivityHistory);
+            socket.off("chatHistory", onChatHistory);
+
+            socket.disconnect();
+        };
+
+    }, [userId]);
+
+    useEffect(() => {
+
+        if (!notification) return;
+
+        const timer = setTimeout(() => {
+            setNotification("");
+        }, 4000);
+
+        return () => clearTimeout(timer);
+
+    }, [notification]);
+
     if (loading) {
-        return (
-            <div className="flex h-screen items-center justify-center">
-                <p>Loading Campus Marketplace...</p>
-            </div>
-        );
+        return <p className="p-5">Loading...</p>;
     }
 
     return (
         <div className="min-h-screen flex flex-col">
 
             <Navbar user={user} setUser={setUser} />
+
+            {notification && user && (
+                <div className="fixed top-20 right-5 z-50 bg-gray-900 text-white p-4 rounded-lg shadow-lg">
+
+                    <p className="font-semibold">
+                        New Notification
+                    </p>
+
+                    <p className="text-sm">
+                        {notification}
+                    </p>
+
+                </div>
+            )}
 
             <div className="flex flex-col md:flex-row flex-1 bg-gray-100">
 
@@ -146,6 +232,31 @@ function App() {
                             element={
                                 <ProtectedRoute user={user}>
                                     <Profile user={user} />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/activity"
+                            element={
+                                <ProtectedRoute user={user}>
+                                    <Activity
+                                        activities={activities}
+                                        connected={connected}
+                                    />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/chat"
+                            element={
+                                <ProtectedRoute user={user}>
+                                    <Chat
+                                        user={user}
+                                        messages={messages}
+                                        connected={connected}
+                                    />
                                 </ProtectedRoute>
                             }
                         />

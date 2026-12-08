@@ -164,10 +164,23 @@ export const deleteUser = async (req, res, next) => {
             });
         }
 
-        await User.findOneAndDelete({
+        const deletedUser = await User.findOneAndDelete({
             _id: req.params.id,
             role: "member"
         });
+
+        if (!deletedUser) {
+            return res.status(409).json({
+                message: "Unable to delete user"
+            });
+        }
+
+        const io = req.app.get("io");
+
+        if (io) {
+            io.in(`user:${req.params.id}`)
+                .disconnectSockets(true);
+        }
 
         res.status(200).json({
             message: "User deleted successfully"
@@ -180,6 +193,12 @@ export const deleteUser = async (req, res, next) => {
 
 // Logout
 export const logoutUser = (req, res) => {
+
+    const io = req.app.get("io");
+
+    if (io && req.user) {
+        io.in(`user:${req.user._id}`).disconnectSockets(true);
+    }
 
     res.clearCookie("token", {
         httpOnly: true,

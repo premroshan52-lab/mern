@@ -1,0 +1,28 @@
+{"level":"info","message":"Server started","port":"5001","timestamp":"2026-12-08T01:55:44.847Z"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":401,"timestamp":"2026-12-08T01:56:40.699Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":401,"timestamp":"2026-12-08T01:56:44.753Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-08T01:56:49.238Z","userId":"anonymous"}
+{"level":"warn","message":"Socket authentication failed","reason":"TypeError","timestamp":"2026-12-08T01:56:50.876Z"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":400,"timestamp":"2026-12-08T01:57:41.820Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/api/users/login","status":500,"timestamp":"2026-12-08T01:57:49.514Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/summarize","status":200,"timestamp":"2026-12-08T01:58:25.972Z","userId":"6b16135bb44e31d69fc11f23"}
+{"level":"warn","message":"Socket authentication failed","reason":"TypeError","timestamp":"2026-12-08T01:58:38.103Z"}
+{"level":"info","message":"Server started","port":"5001","timestamp":"2026-12-08T02:01:04.291Z"}
+{"level":"warn","message":"Socket authentication failed","reason":"TypeError","timestamp":"2026-12-08T02:01:10.177Z"}
+{"level":"info","message":"Server started","port":"5001","timestamp":"2026-12-08T02:03:25.528Z"}
+{"action":"joined the workspace","id":"3f86ba81-d90e-49ca-9c7f-869b4fb0be2d","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-08T02:03:31.035Z","timestamp":"2026-12-08T02:03:31.036Z"}
+{"level":"info","message":"Chat message sent","messageId":"c1d8a3c3-ffb9-4f34-a876-81bf46b3d9c5","timestamp":"2026-12-08T02:04:30.171Z","userId":"6b12226ea00e6c5b7f0f8d51"}
+{"action":"left the workspace","id":"240a65dc-f062-4873-bb59-def578e889a4","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-08T02:05:59.718Z","timestamp":"2026-12-08T02:05:59.719Z"}
+{"level":"info","message":"API activity","method":"POST","path":"/logout","status":200,"timestamp":"2026-12-08T02:05:59.727Z","userId":"6b12226ea00e6c5b7f0f8d51"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-08T02:06:17.537Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":401,"timestamp":"2026-12-08T02:06:31.863Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":401,"timestamp":"2026-12-08T02:06:48.176Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":401,"timestamp":"2026-12-08T02:06:49.480Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":409,"timestamp":"2026-12-08T02:07:07.853Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-08T02:07:15.499Z","userId":"anonymous"}
+{"action":"joined the workspace","id":"e228610b-c5cd-4336-b15b-d0625f79140a","level":"info","message":"Workspace activity","name":"Roshan","time":"2026-12-08T02:07:17.075Z","timestamp":"2026-12-08T02:07:17.075Z"}
+{"level":"info","message":"Chat message sent","messageId":"a90f01c7-fa97-4a7c-8171-23af30aa6caf","timestamp":"2026-12-08T02:07:30.668Z","userId":"6b176619fa09ae2c189f12f8"}
+{"action":"left the workspace","id":"12d74604-a176-4d40-baa2-8c120d9fcd0d","level":"info","message":"Workspace activity","name":"Roshan","time":"2026-12-08T02:07:36.525Z","timestamp":"2026-12-08T02:07:36.525Z"}
+{"level":"info","message":"API activity","method":"POST","path":"/logout","status":200,"timestamp":"2026-12-08T02:07:36.527Z","userId":"6b176619fa09ae2c189f12f8"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-08T02:07:40.074Z","userId":"anonymous"}
+{"action":"joined the workspace","id":"6ae987dc-8fea-4970-a422-1e77ef241f0a","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-08T02:07:41.518Z","timestamp":"2026-12-08T02:07:41.519Z"}
