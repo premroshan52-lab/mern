@@ -1,19 +1,46 @@
 import Product from "../model/Product.js";
 
-export const getProducts = async (req, res, next) => {
-    try {
-        const products = await Product.find()
-            .populate("createdBy", "name");
+// GET - All Products
 
-        res.json(products);
+export const getAllProducts = async (req, res, next) => {
+    try {
+
+        const products = await Product.find();
+
+        res.status(200).json(products);
 
     } catch (error) {
         next(error);
     }
 };
 
+
+// GET - Product By ID
+
+export const getProductById = async (req, res, next) => {
+    try {
+
+        const product = await Product.findById(req.params.id);
+
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        res.status(200).json(product);
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+// POST - Create Product
+
 export const createProduct = async (req, res, next) => {
     try {
+
         const { name, description, price, category } = req.body;
 
         const product = await Product.create({
@@ -25,7 +52,7 @@ export const createProduct = async (req, res, next) => {
         });
 
         res.status(201).json({
-            message: "Product added successfully",
+            message: "Product created successfully",
             product
         });
 
@@ -34,29 +61,30 @@ export const createProduct = async (req, res, next) => {
     }
 };
 
+
+// PUT - Update Product
+
 export const updateProduct = async (req, res, next) => {
     try {
-        const filter = { _id: req.params.id };
-
-        if (req.user.role !== "admin") {
-            filter.createdBy = req.user._id;
-        }
 
         const { name, description, price, category } = req.body;
 
-        const product = await Product.findOneAndUpdate(
-            filter,
+        const product = await Product.findByIdAndUpdate(
+            req.params.id,
             { name, description, price, category },
-            { new: true, runValidators: true }
+            {
+                new: true,
+                runValidators: true
+            }
         );
 
         if (!product) {
             return res.status(404).json({
-                message: "Product not found or access denied"
+                message: "Product not found"
             });
         }
 
-        res.json({
+        res.status(200).json({
             message: "Product updated successfully",
             product
         });
@@ -66,23 +94,23 @@ export const updateProduct = async (req, res, next) => {
     }
 };
 
+
+// DELETE - Delete Product
+
 export const deleteProduct = async (req, res, next) => {
     try {
-        const filter = { _id: req.params.id };
 
-        if (req.user.role !== "admin") {
-            filter.createdBy = req.user._id;
-        }
-
-        const product = await Product.findOneAndDelete(filter);
+        const product = await Product.findByIdAndDelete(
+            req.params.id
+        );
 
         if (!product) {
             return res.status(404).json({
-                message: "Product not found or access denied"
+                message: "Product not found"
             });
         }
 
-        res.json({
+        res.status(200).json({
             message: "Product deleted successfully"
         });
 

@@ -1,7 +1,8 @@
 import express from "express";
 
 import {
-    getProducts,
+    getAllProducts,
+    getProductById,
     createProduct,
     updateProduct,
     deleteProduct
@@ -12,12 +13,37 @@ import roleMiddleware from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
-router.use(authMiddleware);
-router.use(roleMiddleware("admin", "member"));
+router.get(
+    "/",
+    authMiddleware,
+    getAllProducts
+);
 
-router.get("/", getProducts);
-router.post("/", createProduct);
-router.put("/:id", updateProduct);
-router.delete("/:id", deleteProduct);
+router.get(
+    "/:id",
+    authMiddleware,
+    getProductById
+);
+
+router.post(
+    "/",
+    authMiddleware,
+    roleMiddleware("admin", "member"),
+    createProduct
+);
+
+router.put(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    updateProduct
+);
+
+router.delete(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    deleteProduct
+);
 
 export default router;
