@@ -5,7 +5,7 @@ import { Server } from "socket.io";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import socketAuth from "./middleware/socketAuth.js";
-import workspaceSocket from "./socket/workspaceSocket.js";
+import workspaceSocket from "./sockets/workspaceSocket.js";
 
 dotenv.config();
 
