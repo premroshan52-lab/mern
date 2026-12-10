@@ -166,3 +166,37 @@
 {"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T01:43:39.864Z","userId":"anonymous"}
 {"level":"info","message":"API activity","method":"POST","path":"/","status":201,"timestamp":"2026-12-09T01:43:39.871Z","userId":"6b18b24bd9fc7ed408781abb"}
 {"level":"info","message":"API activity","method":"DELETE","path":"/6b18b24bd9fc7ed408781abc","status":200,"timestamp":"2026-12-09T01:43:39.878Z","userId":"6b18b24bd9fc7ed408781abb"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-09T01:48:01.583Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-09T01:48:01.967Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T01:48:02.158Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-09T01:48:02.390Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T01:48:02.585Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/","status":201,"timestamp":"2026-12-09T01:48:02.607Z","userId":"6b18b352959794b8a8718ce3"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-09T01:48:02.778Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T01:48:02.856Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/","status":201,"timestamp":"2026-12-09T01:48:02.867Z","userId":"6b18b352959794b8a8718ce5"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-09T01:48:02.955Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T01:48:03.023Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/","status":201,"timestamp":"2026-12-09T01:48:03.030Z","userId":"6b18b352959794b8a8718ce7"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-09T01:48:03.115Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T01:48:03.184Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/","status":201,"timestamp":"2026-12-09T01:48:03.191Z","userId":"6b18b353959794b8a8718ce9"}
+{"level":"info","message":"API activity","method":"PUT","path":"/6b18b353959794b8a8718cea","status":200,"timestamp":"2026-12-09T01:48:03.202Z","userId":"6b18b353959794b8a8718ce9"}
+{"level":"info","message":"API activity","method":"POST","path":"/register","status":201,"timestamp":"2026-12-09T01:48:03.277Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T01:48:03.345Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/","status":201,"timestamp":"2026-12-09T01:48:03.351Z","userId":"6b18b353959794b8a8718ceb"}
+{"level":"info","message":"API activity","method":"DELETE","path":"/6b18b353959794b8a8718cec","status":200,"timestamp":"2026-12-09T01:48:03.358Z","userId":"6b18b353959794b8a8718ceb"}
+{"level":"info","message":"Server started","port":"5001","timestamp":"2026-12-09T01:48:21.318Z"}
+{"action":"joined the workspace","id":"98ef6afd-cb0b-4be6-ac1d-8a899e911738","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-09T01:48:37.087Z","timestamp":"2026-12-09T01:48:37.087Z"}
+{"action":"left the workspace","id":"fa2a17f4-e858-4168-9484-f1f5ad65ff50","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-09T01:49:19.390Z","timestamp":"2026-12-09T01:49:19.390Z"}
+{"level":"warn","message":"Socket authentication failed","reason":"MongoServerSelectionError","timestamp":"2026-12-09T01:50:18.715Z"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T03:25:26.922Z","userId":"anonymous"}
+{"action":"joined the workspace","id":"df208f80-1779-4906-8900-8eda08f3aee3","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-09T03:25:28.628Z","timestamp":"2026-12-09T03:25:28.628Z"}
+{"action":"left the workspace","id":"6046877c-fe81-4222-9892-ab92037f285b","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-09T04:14:42.247Z","timestamp":"2026-12-09T04:14:42.247Z"}
+{"action":"joined the workspace","id":"e7b7daca-94e0-4790-aa07-b39288828d08","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-09T05:19:15.421Z","timestamp":"2026-12-09T05:19:15.422Z"}
+{"level":"info","message":"Chat message sent","messageId":"32a9aa61-cc8c-47cb-981c-193bd3da0830","timestamp":"2026-12-09T05:19:26.725Z","userId":"6b12226ea00e6c5b7f0f8d51"}
+{"action":"left the workspace","id":"251bda9f-ab02-4d6f-8a75-08a17841e118","level":"info","message":"Workspace activity","name":"Prem Roshan S","time":"2026-12-09T05:19:29.307Z","timestamp":"2026-12-09T05:19:29.307Z"}
+{"level":"info","message":"API activity","method":"POST","path":"/logout","status":200,"timestamp":"2026-12-09T05:19:29.312Z","userId":"6b12226ea00e6c5b7f0f8d51"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":401,"timestamp":"2026-12-09T05:19:32.428Z","userId":"anonymous"}
+{"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T05:19:36.299Z","userId":"anonymous"}
+{"action":"joined the workspace","id":"26525c69-ff04-49a3-8826-fb8e423ec1b5","level":"info","message":"Workspace activity","name":"Roshan","time":"2026-12-09T05:19:37.778Z","timestamp":"2026-12-09T05:19:37.778Z"}

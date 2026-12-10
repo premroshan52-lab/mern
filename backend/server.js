@@ -1,64 +1,69 @@
-import "dotenv/config";
-
+import dotenv from "dotenv";
 import { createServer } from "http";
 import { Server } from "socket.io";
-import mongoose from "mongoose";
 
 import app from "./app.js";
+import connectDB from "./config/db.js";
 import socketAuth from "./middleware/socketAuth.js";
-import workspaceSocket from "./sockets/workspaceSocket.js";
-import logger from "./config/logger.js";
+import workspaceSocket from "./socket/workspaceSocket.js";
+
+dotenv.config();
 
 const PORT = process.env.PORT || 5001;
 
 const server = createServer(app);
 
-const origins = [
-    "http://localhost:5173",
-    "http://localhost:5174"
-];
+const allowedOrigins = process.env.NODE_ENV === "production"
+    ? [process.env.FRONTEND_URL].filter(Boolean)
+    : [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        process.env.FRONTEND_URL
+    ].filter(Boolean);
 
 const io = new Server(server, {
+
     cors: {
-        origin: origins,
+        origin: allowedOrigins,
         methods: ["GET", "POST"],
         credentials: true
     },
 
     allowRequest: (req, callback) => {
+
         const origin = req.headers.origin;
 
-        callback(null, !origin || origins.includes(origin));
-    },
+        const allowed =
+            !origin || allowedOrigins.includes(origin);
 
-    maxHttpBufferSize: 10000
+        callback(null, allowed);
+    }
 });
 
 app.set("io", io);
 
+// Socket authentication
 io.use(socketAuth);
 
+// Workspace activity and chat
 workspaceSocket(io);
 
-async function startServer() {
+const startServer = async () => {
+
     try {
-        await mongoose.connect(process.env.MONGO_URI);
 
-        console.log("MongoDB Connected");
+        await connectDB();
 
-        server.listen(PORT, () => {
+        server.listen(PORT, "0.0.0.0", () => {
             console.log(`Server running on port ${PORT}`);
-
-            logger.info("Server started", { port: PORT });
+            console.log("Socket.IO server started");
         });
 
     } catch (error) {
-        logger.error("Server startup failed", {
-            reason: error.name
-        });
 
+        console.error("Server error:", error.message);
         process.exit(1);
     }
-}
+};
 
 startServer();

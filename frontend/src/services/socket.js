@@ -1,20 +1,37 @@
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5001", {
+const socketURL = import.meta.env.VITE_SOCKET_URL
+    || "http://localhost:5001";
+
+if (
+    import.meta.env.PROD &&
+    !socketURL.startsWith("https://")
+) {
+    throw new Error("Secure socket connection required");
+}
+
+const socket = io(socketURL, {
+
     withCredentials: true,
-    autoConnect: false
+
+    autoConnect: false,
+
+    transports: ["polling", "websocket"]
 });
 
 socket.on("connect", () => {
-    console.log("Socket connected:", socket.id);
+
+    console.log("Connected to server:", socket.id);
 });
 
 socket.on("connect_error", (error) => {
-    console.log("Socket error:", error.message);
+
+    console.log(error.message);
 });
 
 socket.on("disconnect", () => {
-    console.log("Socket disconnected");
+
+    console.log("Disconnected from server");
 });
 
 export default socket;
