@@ -200,3 +200,5 @@
 {"level":"info","message":"API activity","method":"POST","path":"/login","status":401,"timestamp":"2026-12-09T05:19:32.428Z","userId":"anonymous"}
 {"level":"info","message":"API activity","method":"POST","path":"/login","status":200,"timestamp":"2026-12-09T05:19:36.299Z","userId":"anonymous"}
 {"action":"joined the workspace","id":"26525c69-ff04-49a3-8826-fb8e423ec1b5","level":"info","message":"Workspace activity","name":"Roshan","time":"2026-12-09T05:19:37.778Z","timestamp":"2026-12-09T05:19:37.778Z"}
+{"action":"joined the workspace","id":"ee43d68f-a8f2-4b18-ae30-f0318f95b36c","level":"info","message":"Workspace activity","name":"Roshan","time":"2026-12-10T03:35:27.352Z","timestamp":"2026-12-10T03:35:27.355Z"}
+{"action":"left the workspace","id":"fa67a6a7-1eb6-4b1c-a518-e1569c61903b","level":"info","message":"Workspace activity","name":"Roshan","time":"2026-12-10T03:35:27.416Z","timestamp":"2026-12-10T03:35:27.416Z"}

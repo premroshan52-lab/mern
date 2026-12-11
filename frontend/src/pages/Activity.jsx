@@ -1,83 +1,54 @@
-import { Activity as ActivityIcon, Clock } from "lucide-react";
+import { Activity as ActivityIcon, Clock3, Radio } from "lucide-react";
+import EmptyState from "../components/EmptyState";
+import PageHeading from "../components/PageHeading";
 
 function Activity({ activities = [], connected }) {
+    const formatDate = (time) => {
+        const date = new Date(time);
+        return Number.isNaN(date.getTime())
+            ? "Time unavailable"
+            : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    };
 
     return (
-        <div className="p-4">
-
-            <div className="flex justify-between items-center mb-6">
-
-                <div>
-                    <h1 className="text-3xl font-bold">
-                        Live Activity
-                    </h1>
-
-                    <p className="text-gray-500">
-                        Campus Marketplace workspace updates
-                    </p>
-                </div>
-
-                <span className={`px-3 py-1 rounded-full text-sm ${
-                    connected
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-700"
-                }`}>
-                    {connected ? "Connected" : "Disconnected"}
-                </span>
-
-            </div>
-
-            <div className="bg-white rounded-lg shadow p-5">
-
-                <h2 className="text-xl font-semibold mb-5">
-                    Recent Activities
-                </h2>
-
-                {activities.length === 0 && (
-                    <p className="text-gray-500">
-                        No activities available
-                    </p>
-                )}
-
-                {activities.map((item) => (
-
-                    <div
-                        key={item.id}
-                        className="flex items-center gap-4 border-b py-4"
-                    >
-
-                        <div className="bg-blue-100 p-3 rounded-full">
-                            <ActivityIcon
-                                size={20}
-                                className="text-blue-600"
-                            />
+        <div className="page-stack">
+            <PageHeading
+                eyebrow="The campus pulse"
+                title="A little is always happening."
+                description="Live updates from the shared campus space, as they happen."
+                actions={<span className={`status-pill connection-pill${connected ? " is-live" : " is-offline"}`}><span className="status-dot" />{connected ? "Live connection" : "Reconnecting"}</span>}
+            />
+            <section className="surface-card activity-panel">
+                <div className="panel-heading activity-panel-heading">
+                    <div className="activity-title-wrap">
+                        <span className="activity-title-icon"><Radio size={17} /></span>
+                        <div>
+                            <h2 className="section-title">Recent activity</h2>
+                            <p className="section-subtitle">Updates shared by the workspace</p>
                         </div>
-
-                        <div className="flex-1">
-
-                            <p>
-                                <span className="font-semibold">
-                                    {item.name}
-                                </span>{" "}
-                                {item.action}
-                            </p>
-
-                            <p className="flex items-center gap-1 text-sm text-gray-500 mt-1">
-
-                                <Clock size={13} />
-
-                                {new Date(item.time).toLocaleString()}
-
-                            </p>
-
-                        </div>
-
                     </div>
-
-                ))}
-
-            </div>
-
+                    <span className="mini-count">{activities.length}</span>
+                </div>
+                {activities.length ? (
+                    <div className="activity-timeline">
+                        {activities.map((item, index) => (
+                            <article className="activity-item" key={item.id || `${item.time}-${index}`}>
+                                <span className="activity-marker"><ActivityIcon size={15} /></span>
+                                <div className="activity-item-content">
+                                    <p><strong>{item.name || "A campus member"}</strong> {item.action || "shared an update"}</p>
+                                    <span className="activity-time"><Clock3 size={12} />{formatDate(item.time)}</span>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                ) : (
+                    <EmptyState
+                        icon={ActivityIcon}
+                        title="A calm moment on campus"
+                        description={connected ? "When someone shares an update, you’ll see it appear here." : "We’re working to reconnect to live updates. New activity will show when the connection is back."}
+                    />
+                )}
+            </section>
         </div>
     );
 }

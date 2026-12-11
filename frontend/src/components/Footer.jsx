@@ -1,7 +1,7 @@
 function Footer() {
   return (
-    <footer className="bg-gray-800 text-white p-4 text-center">
-      Campus Marketplace - 2026
+    <footer className="app-footer">
+      Campus Commons <span aria-hidden="true">·</span> Made for the campus community
     </footer>
   )
 }

@@ -1,13 +1,24 @@
+import { Link } from "react-router-dom";
+import { ShoppingCart, Sparkles } from "lucide-react";
+import EmptyState from "../components/EmptyState";
+import PageHeading from "../components/PageHeading";
+
 function Cart() {
     return (
-        <div className="text-black">
-            <h2 className="text-2xl font-bold mb-5">
-                My Cart
-            </h2>
-
-            <div className="bg-white p-5 rounded shadow">
-                <p>Your cart is empty</p>
-            </div>
+        <div className="page-stack">
+            <PageHeading
+                eyebrow="Your shortlist"
+                title="Saved finds"
+                description="Keep the things you’re thinking about close by."
+            />
+            <section className="surface-card cart-empty">
+                <EmptyState
+                    icon={ShoppingCart}
+                    title="Your shortlist is ready"
+                    description="Cart and checkout aren’t connected to this campus marketplace yet. Explore listings and reach out through the details shared by the seller."
+                    action={<Link className="button-primary" to="/products"><Sparkles size={15} /> Explore listings</Link>}
+                />
+            </section>
         </div>
     );
 }

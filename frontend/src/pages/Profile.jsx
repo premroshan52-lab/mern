@@ -1,108 +1,66 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getProfile, logoutUser } from "../services/UserApi";
+import { AtSign, BadgeCheck, LogOut, Shield, UserRound } from "lucide-react";
+import { toast } from "sonner";
+import PageHeading from "../components/PageHeading";
+import { logoutUser } from "../services/UserApi";
+import socket from "../services/socket";
 
-function Profile() {
-
+function Profile({ user, setUser }) {
     const navigate = useNavigate();
-
-    const [user, setUser] = useState(null);
-    const [message, setMessage] = useState("");
-    const [success, setSuccess] = useState(false);
-    const [loading, setLoading] = useState(false);
-
-    useEffect(() => {
-
-        getProfile()
-            .then((data) => setUser(data))
-            .catch(() => setMessage("Unable to load profile"));
-
-    }, []);
-
-    useEffect(() => {
-
-        if (success) {
-
-            const timer = setTimeout(() => {
-                navigate("/login");
-            }, 2000);
-
-            return () => clearTimeout(timer);
-        }
-
-    }, [success, navigate]);
+    const [signingOut, setSigningOut] = useState(false);
 
     const handleLogout = async () => {
-
-        setLoading(true);
-
+        setSigningOut(true);
         try {
-
-            const data = await logoutUser();
-
-            setSuccess(true);
-            setMessage(data.message || "Logout successful!");
-
+            const result = await logoutUser();
+            socket.disconnect();
+            setUser(null);
+            toast.success(result.message || "You’re signed out.");
+            navigate("/login");
         } catch (error) {
-
-            setSuccess(false);
-            setMessage(
-                error.response?.data?.message ||
-                "Logout failed"
-            );
-
-            setLoading(false);
+            toast.error(error.response?.data?.message || "Unable to log out. Please try again.");
+            setSigningOut(false);
         }
     };
 
+    const initials = user?.name?.trim()?.split(/\s+/).slice(0, 2).map((part) => part[0]).join("") || "S";
+
     return (
-
-        <div className="bg-white p-6 rounded shadow max-w-md text-black">
-
-            <h2 className="text-2xl font-bold mb-5">
-                My Profile
-            </h2>
-
-            {user ? (
-
-                <div className="space-y-4">
-
-                    <p>
-                        <b>Name:</b> {user.name}
-                    </p>
-
-                    <p>
-                        <b>Email:</b> {user.email}
-                    </p>
-
-                    <button
-                        onClick={handleLogout}
-                        disabled={loading}
-                        className="bg-red-600 text-white px-5 py-2 rounded disabled:opacity-50"
-                    >
-                        Logout
+        <div className="page-stack">
+            <PageHeading
+                eyebrow="Your corner of campus"
+                title="Your profile"
+                description="The account details connected to your campus workspace."
+            />
+            <section className="profile-layout">
+                <article className="surface-card profile-card">
+                    <div className="profile-cover" />
+                    <div className="profile-details">
+                        <span className="profile-avatar">{initials}</span>
+                        <div className="profile-name-row">
+                            <div>
+                                <h2>{user?.name}</h2>
+                                <span className="status-pill"><BadgeCheck size={12} /> Campus member</span>
+                            </div>
+                        </div>
+                        <div className="profile-info-list">
+                            <div className="profile-info-row"><span className="profile-info-icon"><UserRound size={15} /></span><span><small>Name</small><strong>{user?.name || "—"}</strong></span></div>
+                            <div className="profile-info-row"><span className="profile-info-icon"><AtSign size={15} /></span><span><small>Email address</small><strong>{user?.email || "—"}</strong></span></div>
+                            <div className="profile-info-row"><span className="profile-info-icon"><Shield size={15} /></span><span><small>Access level</small><strong className="capitalize">{user?.role || "member"}</strong></span></div>
+                        </div>
+                        <p className="profile-note">Profile editing isn’t available through the current account service.</p>
+                    </div>
+                </article>
+                <aside className="surface-card profile-security">
+                    <span className="profile-info-icon"><Shield size={17} /></span>
+                    <h2 className="section-title">Your account stays yours.</h2>
+                    <p className="section-subtitle">Campus Commons uses your signed-in account to keep your workspace personal. Your session is managed securely by the marketplace.</p>
+                    <button className="button-secondary profile-logout" type="button" onClick={handleLogout} disabled={signingOut}>
+                        <LogOut size={15} /> {signingOut ? "Signing out…" : "Sign out"}
                     </button>
-
-                </div>
-
-            ) : (
-
-                !message && <p>Loading profile...</p>
-
-            )}
-
-            {message && (
-
-                <p role="status" className={`mt-4 p-3 rounded ${
-                    success
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-700"
-                }`}>
-                    {message}
-                </p>
-
-            )}
-
+                </aside>
+            </section>
         </div>
     );
 }
